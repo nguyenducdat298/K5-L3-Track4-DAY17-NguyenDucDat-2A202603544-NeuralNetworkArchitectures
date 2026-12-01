@@ -57,3 +57,17 @@ Ngưỡng lọc ở seed 0: `val_acc >= 98.18% - 0.50% = 97.68%` (so với `cnn 
   - `shift4_acc`: **91.05 ± 0.59%** (gốc: 62.89 ± 1.54%)
   - `p95_ms`: 0.311–0.497 ms trên CPU; `train_s`: ~21.5s.
 - **Một rủi ro khi dùng thực tế:** Augmentation `--augment 2` chỉ dịch ảnh trong phạm vi `±2` pixel lúc huấn luyện và lớp cuối vẫn là `flatten` gắn với vị trí 7×7; nếu chữ số thực tế bị lệch lớn hơn (`±4` pixel trở lên), bị xoay, phóng to/thu nhỏ hoặc có nhiễu nền khác phân bố MNIST, độ chính xác vẫn giảm đáng kể (~91% ở dịch 4 pixel so với ~98.5% ở ảnh căn giữa).
+
+---
+
+## 5. Bước 4 · Diffusion (Bonus, chạy trên RTX 3090)
+
+Huấn luyện `TinyUNet` (349,633 tham số) trong 3 epoch trên GPU (`cuda`, `train_s = 48.0s`, loss giảm từ `0.1309` xuống `0.0361`):
+
+| Số lần gọi mạng (`network_calls`) | Thời gian sinh 64 ảnh (`seconds_for_64`) | Thời gian mỗi lần gọi (`ms_per_call`) | Ảnh đầu ra |
+|---:|---:|---:|---|
+| 200 | 1.23 s | 6.1 ms | `samples_200.png` |
+| 20 | 0.10 s | 5.0 ms | `samples_20.png` |
+| 5 | 0.02 s | 4.9 ms | `samples_5.png` |
+
+- Thời gian sinh ảnh tỉ lệ thuận với số bước lấy mẫu (200 bước chậm hơn 20 bước khoảng 12× và chậm hơn 5 bước khoảng 60×). Ở 200 bước và 20 bước chữ số rõ nét, còn ở 5 bước ảnh bị nhiễu và mờ hơn do quá trình khử nhiễu quá thô.
